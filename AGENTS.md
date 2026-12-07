@@ -4,10 +4,11 @@ Web de Paula Carrasco Iglesias, modelo. HTML, CSS y JS sin dependencias ni compi
 
 ## Cómo trabajar
 
-1. **Nunca escribas en `main` directamente.** Crea una rama (`cambio/<algo-corto>`), haz el cambio y súbela.
-2. Vercel crea una vista previa de cada rama. Manda a Paula el enlace de esa vista previa y espera.
-3. Solo cuando Paula diga «publica» (o algo igual de claro), une la rama a `main`.
-4. Un cambio por rama. Mensajes de commit cortos en español: qué cambia y dónde.
+1. **Solo trabajas en el repo `frangd1970/portfolio-paula`.** No leas, crees ni toques ningún otro repo.
+2. **Nunca escribas en `main` directamente.** Crea una rama (`cambio/<algo-corto>`), haz el cambio y súbela.
+3. Vercel crea una vista previa de cada rama. Manda a Paula el enlace y capturas de cómo queda (móvil y ordenador) de la página que has cambiado, y espera.
+4. Solo cuando Paula diga «publica» (o algo igual de claro), une la rama a `main`.
+5. Un cambio por rama. Mensajes de commit cortos en español: qué cambia y dónde.
 
 ## Dónde está cada cosa
 
