@@ -31,6 +31,6 @@ Si te ha lanzado el robot de cambios (`.github/workflows/robot.yml`), solo edita
 - **Si sustituyes una foto o el vídeo por otro con el mismo nombre**, cambia el nombre del archivo o súbele el `?v=` en el HTML (ej. `portada.mp4?v=3`). Los archivos de `media/` se guardan un año en el navegador: con el mismo nombre, la gente seguiría viendo el viejo.
 - **Fotos nuevas:** WebP, 1600 px de lado largo como máximo y sin datos de cámara ni GPS. Paula las manda como documento por WhatsApp para que no pierdan calidad. Cada foto lleva un `alt` que diga quién sale y dónde.
 - **No publiques datos privados:** ni el correo personal de Paula, ni su teléfono, ni su dirección. El correo público es hola@paulacarrascoiglesias.com.
-- **No quites el `noindex`** de las páginas ni toques `robots.txt` hasta que haya dominio propio. Lo decide Fran.
+- **Indexación:** abierta desde el 7/12/2026 en www.paulacarrascoiglesias.com. No pongas `noindex` ni toques `robots.txt`, `sitemap.xml` ni los `canonical`. `biblioteca-completa.html` sigue con `noindex` a propósito.
 - **No toques** `api/`, `vercel.json` ni `package.json`.
 - Estilo: pocos colores, nada de emojis ni adornos, animaciones suaves y pocas. Textos cortos, en primera persona, como habla Paula.
