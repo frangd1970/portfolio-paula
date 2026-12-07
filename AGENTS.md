@@ -25,6 +25,7 @@ Web de Paula Carrasco Iglesias, modelo. HTML, CSS y JS sin dependencias ni compi
 
 - **Las fotos nunca se cortan.** Ni por el menú, ni por el borde de la pantalla, ni con `object-fit: cover`. Compruébalo en móvil y en ordenador antes de pedir que se publique.
 - **Cada texto en español lleva su traducción.** Si cambias o añades un texto visible, un `alt` o un `placeholder`, añade la misma frase exacta como clave en `en.js` con su versión en inglés.
+- **Si sustituyes una foto o el vídeo por otro con el mismo nombre**, cambia el nombre del archivo o súbele el `?v=` en el HTML (ej. `portada.mp4?v=3`). Los archivos de `media/` se guardan un año en el navegador: con el mismo nombre, la gente seguiría viendo el viejo.
 - **Fotos nuevas:** WebP, 1600 px de lado largo como máximo y sin datos de cámara ni GPS. Paula las manda como documento por WhatsApp para que no pierdan calidad. Cada foto lleva un `alt` que diga quién sale y dónde.
 - **No publiques datos privados:** ni el correo personal de Paula, ni su teléfono, ni su dirección. El correo público es hola@paulacarrascoiglesias.com.
 - **No quites el `noindex`** de las páginas ni toques `robots.txt` hasta que haya dominio propio. Lo decide Fran.
