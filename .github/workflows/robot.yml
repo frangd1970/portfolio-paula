@@ -1,0 +1,164 @@
+# Robot de cambios: Paula pide un cambio (Instinct abre una issue), Claude lo hace en una rama,
+# se sacan capturas de la vista previa de Vercel y, cuando Paula comenta «publica», se une a main.
+# Solo obedece a la dueña del repo y a colaboradores (Paula y Fran). Nadie más.
+name: Robot de cambios
+
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  deployments: read
+  statuses: read
+
+concurrency:
+  group: issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: >
+      github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
+      contains(fromJSON('["OWNER","COLLABORATOR","MEMBER"]'), github.event.comment.author_association) &&
+      startsWith(github.event.comment.body, 'publica')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      N: ${{ github.event.issue.number }}
+    steps:
+      - name: Unir el cambio a main
+        run: |
+          PR=$(gh pr list -R "$GITHUB_REPOSITORY" --head "cambio/issue-$N" --state open --json number -q '.[0].number')
+          if [ -z "$PR" ]; then gh issue comment "$N" -R "$GITHUB_REPOSITORY" -b "[robot] No hay ningún cambio pendiente para publicar en esta petición."; exit 0; fi
+          gh pr merge "$PR" -R "$GITHUB_REPOSITORY" --squash --delete-branch
+          gh issue comment "$N" -R "$GITHUB_REPOSITORY" -b "[robot] Publicado. En uno o dos minutos se ve en la web."
+          gh issue close "$N" -R "$GITHUB_REPOSITORY"
+
+  cambio:
+    if: >
+      (github.event_name == 'issues' &&
+       contains(fromJSON('["OWNER","COLLABORATOR","MEMBER"]'), github.event.issue.author_association)) ||
+      (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
+       contains(fromJSON('["OWNER","COLLABORATOR","MEMBER"]'), github.event.comment.author_association) &&
+       !startsWith(github.event.comment.body, 'publica') &&
+       !startsWith(github.event.comment.body, '[robot]') &&
+       github.event.comment.user.type != 'Bot')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      N: ${{ github.event.issue.number }}
+      TITULO: ${{ github.event.issue.title }}
+      PETICION: ${{ github.event.issue.body }}
+      COMENTARIO: ${{ github.event.comment.body }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Preparar la rama
+        run: |
+          git config user.name "robot-web"
+          git config user.email "robot-web@users.noreply.github.com"
+          B="cambio/issue-$N"
+          if git ls-remote --exit-code --heads origin "$B" >/dev/null; then git checkout -B "$B" "origin/$B"; else git checkout -b "$B"; fi
+          echo "B=$B" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Hacer el cambio con Claude
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          npm i -g @anthropic-ai/claude-code >/dev/null
+          node .github/robot/prompt.mjs > /tmp/prompt.txt
+          claude -p "$(cat /tmp/prompt.txt)" --model sonnet --max-turns 40 \
+            --allowedTools "Read,Edit,Write,Glob,Grep" \
+            --output-format text > /tmp/resumen.txt || true
+          cat /tmp/resumen.txt
+
+      - name: Deshacer cambios en archivos prohibidos
+        run: |
+          for f in api vercel.json package.json robots.txt .github; do git checkout -q -- "$f" 2>/dev/null || true; done
+          git clean -fdq -- api .github 2>/dev/null || true
+
+      - name: Subir la rama y abrir el pull request
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            printf '[robot] No he cambiado nada.\n\n%s\n' "$(head -c 1500 /tmp/resumen.txt)" > /tmp/nada.md
+            gh issue comment "$N" -R "$GITHUB_REPOSITORY" -F /tmp/nada.md
+            echo "NADA=1" >> "$GITHUB_ENV"; exit 0
+          fi
+          git add -A
+          git commit -m "$(printf '%s' "$TITULO" | head -c 70) (#$N)"
+          git push -u origin "$B"
+          if [ -z "$(gh pr list -R "$GITHUB_REPOSITORY" --head "$B" --state open --json number -q '.[0].number')" ]; then
+            gh pr create -R "$GITHUB_REPOSITORY" --base main --head "$B" --title "$TITULO" --body "Petición #$N"
+          fi
+          echo "SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Esperar la vista previa de Vercel
+        if: env.NADA != '1'
+        run: |
+          for i in $(seq 1 60); do
+            DEP=$(gh api "repos/$GITHUB_REPOSITORY/deployments?sha=$SHA" -q '.[0].id' 2>/dev/null || true)
+            if [ -n "$DEP" ]; then
+              URL=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$DEP/statuses" -q '[.[] | select(.state=="success")][0].environment_url // empty' 2>/dev/null || true)
+              if [ -n "$URL" ]; then echo "URL=$URL" >> "$GITHUB_ENV"; exit 0; fi
+            fi
+            sleep 10
+          done
+          echo "Vercel no ha dado la vista previa en 10 minutos"
+
+      - name: Capturas de móvil y ordenador
+        if: env.NADA != '1' && env.URL != ''
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          cd "$GITHUB_WORKSPACE"
+          PAGS=$(git diff --name-only origin/main...HEAD -- '*.html' | head -3)
+          [ -z "$PAGS" ] && PAGS=index.html
+          mkdir -p /tmp/cap
+          cp .github/robot/capturas.mjs /tmp/pw/
+          node /tmp/pw/capturas.mjs "$URL" /tmp/cap $PAGS
+
+      - name: Guardar capturas y avisar en la petición
+        if: env.NADA != '1'
+        run: |
+          R="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/capturas/issue-$N"
+          {
+            echo "[robot] Cambio listo para revisar."
+            echo
+            echo "Qué he cambiado: $(tail -c 1200 /tmp/resumen.txt)"
+            echo
+            if [ -n "$URL" ]; then echo "Vista previa: $URL"; else echo "Vista previa: Vercel no la ha dado a tiempo. Mira el pull request."; fi
+          } > /tmp/comentario.md
+          if ls /tmp/cap/*.png >/dev/null 2>&1; then
+            STAMP=$(date +%s)
+            if git fetch -q origin capturas 2>/dev/null; then
+              git worktree add -q /tmp/capbranch origin/capturas
+            else
+              git worktree add -q --detach /tmp/capbranch
+              (cd /tmp/capbranch && git checkout -q --orphan capturas && git rm -rfq .)
+            fi
+            mkdir -p "/tmp/capbranch/issue-$N"
+            for f in /tmp/cap/*.png; do cp "$f" "/tmp/capbranch/issue-$N/$STAMP-$(basename "$f")"; done
+            (cd /tmp/capbranch && git add -A && git commit -qm "Capturas #$N" && git push -q origin HEAD:capturas)
+            echo >> /tmp/comentario.md
+            echo "Capturas:" >> /tmp/comentario.md
+            for f in /tmp/cap/*.png; do
+              n="$STAMP-$(basename "$f")"
+              echo "- $R/$n" >> /tmp/comentario.md
+            done
+            echo >> /tmp/comentario.md
+            for f in /tmp/cap/*.png; do n="$STAMP-$(basename "$f")"; echo "![$n]($R/$n)" >> /tmp/comentario.md; done
+          fi
+          echo >> /tmp/comentario.md
+          echo "Para publicarlo, comenta: publica. Para corregir algo, comenta qué cambiar." >> /tmp/comentario.md
+          gh issue comment "$N" -R "$GITHUB_REPOSITORY" -F /tmp/comentario.md

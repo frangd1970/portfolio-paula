@@ -4,6 +4,8 @@ Web de Paula Carrasco Iglesias, modelo. HTML, CSS y JS sin dependencias ni compi
 
 ## Cómo trabajar
 
+Si te ha lanzado el robot de cambios (`.github/workflows/robot.yml`), solo edita archivos: la rama, el pull request, las capturas y la publicación las hace el robot. Los pasos de abajo son para quien trabaje a mano.
+
 1. **Solo trabajas en el repo `frangd1970/portfolio-paula`.** No leas, crees ni toques ningún otro repo.
 2. **Nunca escribas en `main` directamente.** Crea una rama (`cambio/<algo-corto>`), haz el cambio y súbela.
 3. Vercel crea una vista previa de cada rama. Manda a Paula el enlace y capturas de cómo queda (móvil y ordenador) de la página que has cambiado, y espera.
