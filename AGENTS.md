@@ -18,7 +18,7 @@ Si te ha lanzado el robot de cambios (`.github/workflows/robot.yml`), solo edita
 |---|---|
 | Páginas | `index.html` (inicio), `sobre-mi.html`, `colaboraciones.html`, `biblioteca.html`, `biblioteca-completa.html`, `contacto.html`, `carta.html` (polas y medidas) |
 | Estilos y JS | Dentro de cada página (`<style>` y `<script>` al final). Son iguales en todas: si cambias uno, cámbialo en las siete |
-| Traducción al inglés | `en.js`: un diccionario «texto en español» → «texto en inglés» |
+| Traducción al inglés | `en.js`: un diccionario «texto en español» → «texto en inglés». La web en inglés vive en `en/` y se genera con `python3 herramientas/generar-ingles.py`. No edites `en/` a mano |
 | Fotos | `media/<sección>/`. Cada foto tiene dos versiones: `NN.webp` (grande, 1600 px de lado largo) y `NN-s.webp` (pequeña) |
 | Vídeo de portada | `media/video/` (`portada.mp4` y su póster `portada.webp`) |
 | Carta en PDF | `Paula-Carrasco-Iglesias-carta.pdf`. Si cambian las medidas o las polas, hay que rehacerlo |
