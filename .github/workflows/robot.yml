@@ -109,29 +109,25 @@ jobs:
           fi
           echo "SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
-      - name: Esperar la vista previa de Vercel
+      - name: Enlace de la vista previa de Vercel
         if: env.NADA != '1'
         run: |
-          for i in $(seq 1 60); do
-            DEP=$(gh api "repos/$GITHUB_REPOSITORY/deployments?sha=$SHA" -q '.[0].id' 2>/dev/null || true)
-            if [ -n "$DEP" ]; then
-              URL=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$DEP/statuses" -q '[.[] | select(.state=="success")][0].environment_url // empty' 2>/dev/null || true)
-              if [ -n "$URL" ]; then echo "URL=$URL" >> "$GITHUB_ENV"; exit 0; fi
-            fi
-            sleep 10
-          done
-          echo "Vercel no ha dado la vista previa en 10 minutos"
+          # Vercel no crea despliegues en GitHub: el enlace de la rama sigue siempre este formato.
+          echo "URL=https://portfolio-paula-git-$(printf '%s' "$B" | tr '/' '-')-fran-5256.vercel.app/" >> "$GITHUB_ENV"
 
       - name: Capturas de móvil y ordenador
-        if: env.NADA != '1' && env.URL != ''
+        if: env.NADA != '1'
         run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
           cd "$GITHUB_WORKSPACE"
+          # Las capturas se hacen sobre la propia rama servida aquí, sin esperar a Vercel.
+          nohup python3 -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 2
           PAGS=$(git diff --name-only origin/main...HEAD -- '*.html' ':!en/*' | head -3)
           [ -z "$PAGS" ] && PAGS=index.html
           mkdir -p /tmp/cap
           cp .github/robot/capturas.mjs /tmp/pw/
-          node /tmp/pw/capturas.mjs "$URL" /tmp/cap $PAGS
+          node /tmp/pw/capturas.mjs "http://127.0.0.1:8080/" /tmp/cap $PAGS
 
       - name: Guardar capturas y avisar en la petición
         if: env.NADA != '1'
@@ -142,7 +138,7 @@ jobs:
             echo
             echo "Qué he cambiado: $(tail -c 1200 /tmp/resumen.txt)"
             echo
-            if [ -n "$URL" ]; then echo "Vista previa: $URL"; else echo "Vista previa: Vercel no la ha dado a tiempo. Mira el pull request."; fi
+            echo "Vista previa (tarda un par de minutos en estar lista): $URL"
           } > /tmp/comentario.md
           if ls /tmp/cap/*.png >/dev/null 2>&1; then
             STAMP=$(date +%s)
