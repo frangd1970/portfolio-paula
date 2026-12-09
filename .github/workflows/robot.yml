@@ -89,8 +89,10 @@ jobs:
           for f in api vercel.json package.json robots.txt .github; do git checkout -q -- "$f" 2>/dev/null || true; done
           git clean -fdq -- api .github 2>/dev/null || true
 
-      - name: Generar la versión en inglés (/en/)
-        run: python3 herramientas/generar-ingles.py
+      - name: Ajustar filas de fotos y generar la versión en inglés (/en/)
+        run: |
+          python3 herramientas/arreglar-filas.py
+          python3 herramientas/generar-ingles.py
 
       - name: Subir la rama y abrir el pull request
         run: |
@@ -125,7 +127,7 @@ jobs:
         run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
           cd "$GITHUB_WORKSPACE"
-          PAGS=$(git diff --name-only origin/main...HEAD -- '*.html' | head -3)
+          PAGS=$(git diff --name-only origin/main...HEAD -- '*.html' ':!en/*' | head -3)
           [ -z "$PAGS" ] && PAGS=index.html
           mkdir -p /tmp/cap
           cp .github/robot/capturas.mjs /tmp/pw/

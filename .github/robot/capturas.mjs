@@ -15,10 +15,12 @@ for (const p of pags) {
         scrollTo(0, y);
         await new Promise((r) => setTimeout(r, 120));
       }
-      document.querySelectorAll(".fade,.sube").forEach((e) => e.classList.add("in"));
+      document.querySelectorAll("img[loading=lazy]").forEach((i) => (i.loading = "eager"));
+      document.querySelectorAll(".fade,.sube,.in").forEach((e) => e.classList.add("in", "v"));
       scrollTo(0, 0);
     });
-    await pg.waitForTimeout(800);
+    await pg.waitForLoadState("networkidle");
+    await pg.waitForTimeout(1200);
     await pg.screenshot({ path: `${dir}/${p.replace(".html", "")}-${nombre}.png`, fullPage: true });
     await ctx.close();
   }

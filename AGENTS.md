@@ -16,13 +16,25 @@ Si te ha lanzado el robot de cambios (`.github/workflows/robot.yml`), solo edita
 
 | Qué | Dónde |
 |---|---|
-| Páginas | `index.html` (inicio), `sobre-mi.html`, `colaboraciones.html`, `biblioteca.html`, `biblioteca-completa.html`, `contacto.html`, `carta.html` (polas y medidas) |
-| Estilos y JS | Dentro de cada página (`<style>` y `<script>` al final). Son iguales en todas: si cambias uno, cámbialo en las siete |
+| Páginas | `index.html` (inicio), `sobre-mi.html`, `colaboraciones.html`, `biblioteca.html`, `biblioteca-completa.html`, `biblioteca-pequena.html`, `contacto.html`, `carta.html` (polas y medidas) |
+| Estilos y JS | Dentro de cada página (`<style>` y `<script>` al final). Son iguales en todas: si cambias uno, cámbialo en las ocho |
 | Traducción al inglés | `en.js`: un diccionario «texto en español» → «texto en inglés». La web en inglés vive en `en/` y se genera con `python3 herramientas/generar-ingles.py`. No edites `en/` a mano |
 | Fotos | `media/<sección>/`. Cada foto tiene dos versiones: `NN.webp` (grande, 1600 px de lado largo) y `NN-s.webp` (pequeña) |
 | Vídeo de portada | `media/video/` (`portada.mp4` y su póster `portada.webp`) |
 | Carta en PDF | `Paula-Carrasco-Iglesias-carta.pdf`. Si cambian las medidas o las polas, hay que rehacerlo |
 | Formulario de contacto | `api/contacto.js`. No lo toques |
+
+## Biblioteca: mover y quitar fotos
+
+En `biblioteca.html` cada año es una `<section class="cap" id="yAAAA">`. Dentro, cada look es un `<div class="hoja fade">` y cada fila de fotos es un `<div class="jr fit" style="--s:…;--n:…">`. Cada foto es una etiqueta `<a class="vz" style="--r:…" href="media/biblio/AAAA/NN.webp?v=2"><img …></a>`. El número del archivo (`NN`) identifica la foto.
+
+- **Cambiar el orden** dentro de una fila: cambia de sitio las etiquetas `<a class="vz">…</a>` enteras.
+- **Mover una foto a otra fila o a otro look**: corta su `<a class="vz">…</a>` entera y pégala en la fila de destino.
+- **Juntar fotos en una fila** («que vayan juntas», «en la misma fila»): ponlas dentro del mismo `<div class="jr fit">`.
+- **Separar en otra fila**: crea un `<div class="jr fit" style="">…</div>` nuevo dentro de la misma hoja con esas fotos.
+- **Quitar una foto**: borra su `<a class="vz">…</a>` entera. No borres el archivo de `media/`. Si quieres que desaparezca también de la biblioteca completa, bórrala igual en `biblioteca-completa.html`.
+- **No calcules `--s` ni `--n`** ni toques el CSS para igualar alturas: `herramientas/arreglar-filas.py` recalcula las filas para que todas las fotos de una fila midan lo mismo de alto, en ordenador y en móvil. El robot lo ejecuta solo. Las filas vacías se borran solas.
+- Cuando Paula cuente las fotos («la primera», «la tercera»), cuenta de izquierda a derecha dentro de la fila que dice, tal como se ven en ordenador.
 
 ## Reglas que no se rompen
 
