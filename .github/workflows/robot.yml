@@ -89,6 +89,9 @@ jobs:
           for f in api vercel.json package.json robots.txt .github; do git checkout -q -- "$f" 2>/dev/null || true; done
           git clean -fdq -- api .github 2>/dev/null || true
 
+      - name: Generar la versión en inglés (/en/)
+        run: python3 herramientas/generar-ingles.py
+
       - name: Subir la rama y abrir el pull request
         run: |
           if [ -z "$(git status --porcelain)" ]; then
