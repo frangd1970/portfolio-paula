@@ -51,7 +51,7 @@ def traducir_etiqueta(tag, p):
     def atr(m):
         nombre, val = m.group(1), m.group(2)
         crudo = html.unescape(val).strip()
-        if (nombre in ATRS or (nombre == "content" and 'name="description"' in tag)) and crudo in EN:
+        if (nombre in ATRS or (nombre == "content" and re.search(r'(name="description"|property="og:(title|description|image:alt)")', tag))) and crudo in EN:
             return f'{nombre}="{html.escape(EN[crudo])}"'
         if nombre in ("href", "src", "poster", "srcset", "action") and not re.match(r"(https?:|/|#|mailto:|tel:|data:|javascript:)", val):
             base = val.split("#")[0]
@@ -77,6 +77,8 @@ def a_ingles(s, p):
     s = "".join(out)
     s = s.replace('<html lang="es"', '<html lang="en"', 1)
     s = re.sub(r'<link rel="canonical" href="[^"]*">', f'<link rel="canonical" href="{DOM}{url_en(p)}">', s, count=1)
+    s = re.sub(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{DOM}{url_en(p)}">', s, count=1)
+    s = s.replace('<meta property="og:locale" content="es_ES">', '<meta property="og:locale" content="en_GB">', 1)
     return s
 
 for p in PAGS:
