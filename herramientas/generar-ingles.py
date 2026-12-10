@@ -8,7 +8,7 @@ import html, json, os, re, sys
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOM = "https://www.paulacarrascoiglesias.com"
 PAGS = ["index.html", "sobre-mi.html", "colaboraciones.html", "biblioteca.html", "biblioteca-completa.html",
-        "biblioteca-pequena.html", "carta.html", "contacto.html"]
+        "biblioteca-pequena.html", "carta.html", "contacto.html", "preguntas.html"]
 CSS_LANG = ".lang a{opacity:.55;padding:4px 2px}.lang a[aria-current=true]{opacity:1;font-weight:700}.lang a:hover{opacity:1}"
 
 def leer(p):
