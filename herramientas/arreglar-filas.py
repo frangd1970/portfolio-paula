@@ -16,10 +16,11 @@ def fila(m):
     return f'<div class="{cls}" style="--s:{sum(rs):.4f};--n:{len(rs)}">{cuerpo}</div>'
 
 cambiados = 0
-for p in sorted(os.listdir(RAIZ)):
-    if not p.endswith(".html"):
+VISTAS = os.path.join(RAIZ, "src", "views")
+for p in sorted(os.listdir(VISTAS)):
+    if not p.endswith(".astro"):
         continue
-    ruta = os.path.join(RAIZ, p)
+    ruta = os.path.join(VISTAS, p)
     with open(ruta, encoding="utf-8", newline="") as f:
         s = f.read()
     n = re.sub(r'<div class="jr fit( lsrow)?" style="([^"]*)">((?:(?!<div).)*?)</div>', fila, s, flags=re.S)

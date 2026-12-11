@@ -1,6 +1,6 @@
 # Paula Carrasco Iglesias · portfolio
 
-Web estática (HTML, CSS y JS sin dependencias). Fotos y vídeo en `media/`. El formulario de contacto usa `api/contacto.js` (función de Vercel + Resend).
+Web estática hecha con Astro (`npm install`, `npm run dev`, `npm run build`; sale en `dist/`). Contenido en `src/views/`, fotos y vídeo en `public/media/`. El formulario de contacto usa `api/contacto.js` (función de Vercel + Resend).
 
 Variables de entorno en Vercel (Settings → Environment Variables):
 
@@ -8,4 +8,4 @@ Variables de entorno en Vercel (Settings → Environment Variables):
 - `CONTACTO_PARA`: correo donde llegan los mensajes (el de la cuenta de Resend mientras no haya dominio).
 - `CONTACTO_DE` (opcional): remitente. Sin dominio propio se usa `onboarding@resend.dev`.
 
-Mientras no haya dominio propio, todas las páginas llevan `noindex` y `robots.txt` bloquea Google.
+El inglés (`/en/`) se genera en el build a partir de `public/en.js`.

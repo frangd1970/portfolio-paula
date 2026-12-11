@@ -1,0 +1,59 @@
+---
+// Estructura común de todas las páginas: cabecera, estilos, scripts y versión en inglés.
+import common from "../styles/common.css?raw";
+import principal from "../scripts/principal.js?raw";
+import analitica from "../scripts/analitica.js?raw";
+import clarity from "../scripts/clarity.js?raw";
+import { DOM, T, aIngles, urlEs, urlEn } from "../lib/ingles";
+
+const { lang = "es", pagina, titulo, descripcion, estilo, clase, noindex = false, precarga, ld, extra } = Astro.props;
+const en = lang === "en";
+const css = (await import(`../styles/${estilo}.css?raw`)).default;
+const t = (s: string) => (en ? T(s) : s);
+const raiz = en ? "/" : "";
+const propia = DOM + (en ? urlEn(pagina) : urlEs(pagina));
+const cuerpo = await Astro.slots.render("default");
+const alt = "Paula Carrasco Iglesias con americana negra";
+const estilos = `<style>${common}${css}</style>`;
+const sc = (s: string) => `<script>${s}</script>`;
+---
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f4f2ee" />
+    <meta name="color-scheme" content="light" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={propia} />
+    <link rel="alternate" hreflang="es" href={DOM + urlEs(pagina)} />
+    <link rel="alternate" hreflang="en" href={DOM + urlEn(pagina)} />
+    <link rel="alternate" hreflang="x-default" href={DOM + urlEs(pagina)} />
+    <title>{t(titulo)}</title>
+    <meta name="description" content={t(descripcion)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Paula Carrasco Iglesias" />
+    <meta property="og:locale" content={en ? "en_GB" : "es_ES"} />
+    <meta property="og:title" content={t(titulo)} />
+    <meta property="og:description" content={t(descripcion)} />
+    <meta property="og:url" content={propia} />
+    <meta property="og:image" content={DOM + "/media/og/paula.jpg"} />
+    <meta property="og:image:width" content="799" />
+    <meta property="og:image:height" content="1200" />
+    <meta property="og:image:alt" content={t(alt)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {precarga && <link rel="preload" as="image" href={raiz + precarga} />}
+    <Fragment set:html={estilos} />
+    <link rel="icon" href={raiz + "favicon.ico"} sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href={raiz + "favicon-32.png"} />
+    <link rel="apple-touch-icon" href={raiz + "apple-touch-icon.png"} />
+    {ld && <script type="application/ld+json" set:html={ld} />}
+    <Fragment set:html={sc(clarity)} />
+  </head>
+  <body class={clase}>
+    <Fragment set:html={en ? aIngles(cuerpo) : cuerpo} />
+    <script is:inline src={raiz + "en.js"}></script>
+    <Fragment set:html={sc(principal)} />
+    <Fragment set:html={sc(analitica)} />
+    {extra && <Fragment set:html={sc(extra)} />}
+  </body>
+</html>

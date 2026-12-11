@@ -1,0 +1,13 @@
+---
+// Menú superior. `actual` = página resaltada; `sobre` = cabecera transparente sobre el vídeo (solo en la portada).
+const { actual = "", sobre = false, pagina = "index.html", lang = "es" } = Astro.props;
+const url = (p: string, l: string) => (l === "en" ? (p === "index.html" ? "/en/" : "/en/" + p) : p === "index.html" ? "/" : "/" + p);
+const enlaces = [
+  ["index.html", "Inicio"],
+  ["sobre-mi.html", "Sobre mí"],
+  ["colaboraciones.html", "Colaboraciones"],
+  ["biblioteca.html", "Biblioteca"],
+  ["carta.html", "Polas y medidas"],
+];
+---
+<header class={sobre ? "nav over" : "nav"} id="nav"><a class="logo" href="index.html" aria-label="Paula Carrasco Iglesias, inicio">P.C.I</a><ul id="menu">{enlaces.map(([h, t]) => <li><a href={h} aria-current={actual === h ? "page" : undefined}>{t}</a></li>)}</ul><div class="r"><span class="lang" role="group" aria-label="Idioma"><a href={url(pagina, "es")} hreflang="es" lang="es" aria-current={lang === "es" ? "true" : undefined}>ES</a> / <a href={url(pagina, "en")} hreflang="en" lang="en" aria-current={lang === "en" ? "true" : undefined}>EN</a></span><a class="cta" href="contacto.html">Contacto</a><button class="mb" aria-expanded="false" aria-controls="menu">Menú</button></div></header>

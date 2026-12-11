@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+const { lang = 'es' } = Astro.props;
+---
+<Base lang={lang} pagina="preguntas.html" titulo="Preguntas frecuentes · Paula Carrasco, modelo en Alicante" descripcion="Dónde hace sesiones Paula Carrasco Iglesias, modelo en Alicante, si tiene agencia, qué contarle para una colaboración y dónde ver sus medidas." estilo="preguntas" clase="p-preguntas">
+<Nav lang={lang} pagina="preguntas.html" actual="" /><main class="faqp"><h1>Preguntas frecuentes</h1><dl><div><dt>¿Dónde haces sesiones?</dt><dd>En Alicante, Valencia y Murcia. Si es más lejos, dime dónde y lo vemos.</dd></div><div><dt>¿Tienes agencia?</dt><dd>No. Llevo yo mis colaboraciones, así que me escribes directamente a mí.</dd></div><div><dt>¿Qué te cuento en el mensaje?</dt><dd>La marca, la fecha, el sitio y para qué vas a usar las fotos o el vídeo. Con eso ya sé si me cuadra.</dd></div><div><dt>¿Dónde veo tus medidas?</dt><dd>En Polas y medidas: fotos sin maquillaje, todas mis medidas y la carta en PDF para descargar.</dd></div><div><dt>¿Con qué marcas has trabajado?</dt><dd>Alcántara y South Kids (ropa), Raiou (trajes de baño), Malibu Spain (joyas) y Cristina Ortuño (maquillaje). Y el vídeo promocional de la Universidad de Alicante.</dd></div></dl><div class="bts"><a class="cta" href="contacto.html">Escríbeme</a></div></main><Footer /></Base>

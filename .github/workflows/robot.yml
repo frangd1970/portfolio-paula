@@ -86,13 +86,13 @@ jobs:
 
       - name: Deshacer cambios en archivos prohibidos
         run: |
-          for f in api vercel.json package.json robots.txt .github; do git checkout -q -- "$f" 2>/dev/null || true; done
+          for f in api vercel.json package.json package-lock.json astro.config.mjs public/robots.txt public/sitemap.xml src/layouts src/lib .github; do git checkout -q -- "$f" 2>/dev/null || true; done
           git clean -fdq -- api .github 2>/dev/null || true
 
-      - name: Ajustar filas de fotos y generar la versión en inglés (/en/)
+      - name: Ajustar filas de fotos y comprobar que la web se construye (el inglés sale solo del build)
         run: |
           python3 herramientas/arreglar-filas.py
-          python3 herramientas/generar-ingles.py
+          npm ci >/dev/null && npx astro build
 
       - name: Subir la rama y abrir el pull request
         run: |
@@ -121,9 +121,10 @@ jobs:
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
           cd "$GITHUB_WORKSPACE"
           # Las capturas se hacen sobre la propia rama servida aquí, sin esperar a Vercel.
-          nohup python3 -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 &
+          npm ci >/dev/null && npx astro build >/dev/null
+          nohup python3 -m http.server 8080 --bind 127.0.0.1 -d dist >/dev/null 2>&1 &
           sleep 2
-          PAGS=$(git diff --name-only origin/main...HEAD -- '*.html' ':!en/*' | head -3)
+          PAGS=$(git diff --name-only origin/main...HEAD -- 'src/views/*.astro' | sed 's#src/views/##; s#[.]astro$#.html#' | head -3)
           [ -z "$PAGS" ] && PAGS=index.html
           mkdir -p /tmp/cap
           cp .github/robot/capturas.mjs /tmp/pw/
