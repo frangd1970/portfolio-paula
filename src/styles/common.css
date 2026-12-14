@@ -120,3 +120,4 @@ background:radial-gradient(ellipse 60% 80% at 68% 40%,#b3aba7 0%,transparent 70%
 @media(max-width:760px){.vida{min-height:0;padding:12vh 5vw}.vf img{height:2em}.t3 img{max-height:none;width:100%}}
 .pista img{box-shadow:0 8px 24px #0000001c}.g2{display:flex;gap:10px;align-items:center;justify-content:center}.g2 img{max-height:76svh;width:auto;max-width:min(24vw,420px)}@media(max-width:760px){.g2 img{width:calc(50% - 5px);max-width:none;max-height:none;height:auto}}.ph h1 small,.cto h1 small{display:block;font:500 13px/1.4 "Helvetica Neue",Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);margin-top:18px}
 @media(max-width:600px){.ph h1 small,.cto h1 small{font-size:12px;letter-spacing:.12em;margin-top:14px}}
+.chk a{text-decoration:underline;text-underline-offset:3px}

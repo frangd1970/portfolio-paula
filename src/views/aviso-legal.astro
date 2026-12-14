@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+const { lang = 'es' } = Astro.props;
+---
+<Base lang={lang} pagina="aviso-legal.html" titulo="Aviso legal · Paula Carrasco Iglesias" descripcion="Quién está detrás de esta web y cómo se pueden usar sus fotos." estilo="preguntas" clase="p-preguntas p-legal" noindex={true}>
+<Nav lang={lang} pagina="aviso-legal.html" actual="" /><main class="faqp legal"><h1>Aviso legal</h1><p class="act">Última actualización: 14 de diciembre de 2026</p><dl><div><dt>Quién soy</dt><dd>Esta web es de Paula Carrasco Iglesias. Es mi portfolio de modelo: sirve para enseñar mi trabajo y para que marcas, fotógrafos y agencias puedan escribirme.</dd><dd>Para cualquier cosa: <a href="mailto:hola@paulacarrascoiglesias.com">hola@paulacarrascoiglesias.com</a></dd></div><div><dt>Fotos y vídeos</dt><dd>Las fotos y los vídeos son míos o de los fotógrafos y marcas con los que he trabajado. No se pueden copiar, editar ni publicar en otro sitio sin permiso. Si quieres usar alguna, pídemelo antes.</dd></div><div><dt>Enlaces a otras webs</dt><dd>Los enlaces a Instagram y TikTok llevan a servicios de otras empresas, con sus propias normas. No respondo de lo que publiquen ellas.</dd></div><div><dt>Ley aplicable</dt><dd>Esta web se rige por la ley española.</dd></div></dl></main><Footer /></Base>
